@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DIZIONARIO DI LATINO</title>
+
+  <style>
+    :root{
+      /* ENORME + VISIBILITÀ ALTA */
+      --FS-TITLE: 96px;
+      --FS-SUB: 50px;
+      --FS-INPUT: 86px;
+
+      --FS-LEMMA: 104px;
+      --FS-LINE: 68px;
+      --FS-MEANING: 120px;
+
+      --LINE: 1.90;
+      --PAD: 32px;
+      --GAP: 48px;
+      --BORDER: 12px;
+      --RADIUS: 28px;
+
+      /* CONTRASTO */
+      --RED: #d00000;
+      --BLUE: #0033a0;
+      --GREEN: #0b6b2d;
+
+      --BLACK: #000;
+      --WHITE: #fff;
+    }
+
+    *{ box-sizing: border-box; }
+
+    body{
+      margin:0;
+      font-family: Arial, Verdana, sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      line-height: var(--LINE);
+      color: var(--BLACK);
+
+      /* SFONDO VIVACE */
+      background:
+        radial-gradient(circle at 15% 20%, rgba(255,225,180,0.95), rgba(255,255,255,0) 55%),
+        radial-gradient(circle at 85% 25%, rgba(200,230,255,0.90), rgba(255,255,255,0) 60%),
+        radial-gradient(circle at 35% 90%, rgba(215,255,220,0.95), rgba(255,255,255,0) 60%),
+        linear-gradient(180deg, #ffffff 0%, #f6fbff 100%);
+      position: relative;
+    }
+
+    /* WATERMARK ICONA “DIZIONARIO” */
+    body::before{
+      content:"";
+      position: fixed;
+      inset: 0;
+      pointer-events:none;
+      opacity: 0.07;
+      background-repeat: no-repeat;
+      background-position: 92% 85%;
+      background-size: min(560px, 55vw);
+      background-image: url("data:image/svg+xml;utf8,\
+<svg xmlns='http://www.w3.org/2000/svg' width='700' height='700' viewBox='0 0 700 700'>\
+<rect x='160' y='120' width='340' height='460' rx='30' fill='%23000000'/>\
+<rect x='190' y='150' width='280' height='400' rx='22' fill='%23ffffff'/>\
+<rect x='160' y='120' width='60' height='460' rx='30' fill='%23d00000'/>\
+<rect x='230' y='210' width='220' height='22' rx='10' fill='%23000000'/>\
+<rect x='230' y='260' width='220' height='22' rx='10' fill='%23000000'/>\
+<rect x='230' y='310' width='180' height='22' rx='10' fill='%23000000'/>\
+<rect x='230' y='360' width='220' height='22' rx='10' fill='%23000000'/>\
+<rect x='230' y='410' width='160' height='22' rx='10' fill='%23000000'/>\
+</svg>");
+    }
+
+    .wrap{
+      min-height: 100vh;
+      display:flex;
+      flex-direction: column;
+      align-items:center;
+      justify-content: flex-start;
+      padding: calc(var(--PAD) * 1.2);
+      gap: var(--GAP);
+    }
+
+    /* PRIMA SCHERMATA: SOLO TITOLO + FRASE + BARRA */
+    .panel{
+      width: min(1550px, 97vw);
+      border: var(--BORDER) solid var(--BLACK);
+      border-radius: var(--RADIUS);
+      padding: calc(var(--PAD) * 1.1);
+      background: rgba(255,255,255,0.98);
+      text-align:center;
+    }
+
+    h1{
+      margin: 0 0 calc(var(--GAP) * .35) 0;
+      font-size: var(--FS-TITLE);
+      font-weight: 900;
+    }
+
+    .subtitle{
+      margin: 0 0 calc(var(--GAP) * .55) 0;
+      font-size: var(--FS-SUB);
+      font-weight: 900;
+    }
+
+    #q{
+      width: 100%;
+      font-size: var(--FS-INPUT);
+      padding: var(--PAD);
+      border: var(--BORDER) solid var(--BLACK);
+      border-radius: var(--RADIUS);
+      outline: none;
+      background: var(--WHITE);
+      font-weight: 900;
+    }
+    #q::placeholder{ opacity: .55; }
+    #q:focus{ box-shadow: 0 0 0 12px rgba(0,0,0,0.12); }
+
+    /* RISULTATO */
+    #out{
+      width: min(1550px, 97vw);
+      border: var(--BORDER) solid var(--BLACK);
+      border-radius: var(--RADIUS);
+      padding: var(--PAD);
+      background: rgba(255,255,255,0.98);
+      display: none;
+    }
+
+    .lemma{
+      margin: 0 0 calc(var(--GAP) * .55) 0;
+      font-size: var(--FS-LEMMA);
+      font-weight: 900;
+      color: var(--RED);
+    }
+
+    .line{
+      margin: 0 0 calc(var(--GAP) * .45) 0;
+      font-size: var(--FS-LINE);
+      font-weight: 900;
+      word-break: break-word;
+    }
+
+    .typeLabel{ color: var(--BLUE); }
+    .baseRed{ color: var(--RED); }
+    .meaningLabel{ color: var(--GREEN); }
+
+    .meaning{
+      margin: 0;
+      font-size: var(--FS-MEANING);
+      font-weight: 900;
+      color: var(--RED);
+    }
+
+    /* NON TROVATA */
+    .nfTitle{
+      margin: 0 0 calc(var(--GAP) * .55) 0;
+      font-size: 92px;
+      font-weight: 900;
+      color: var(--BLACK);
+    }
+    .nfLine{
+      margin: 0 0 calc(var(--GAP) * .45) 0;
+      font-size: 58px;
+      font-weight: 900;
+      color: var(--BLACK);
+    }
+    .nfRule{
+      margin: 0 0 calc(var(--GAP) * .35) 0;
+      font-size: 54px;
+      font-weight: 900;
+      color: var(--BLACK);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <div class="panel">
+      <h1>DIZIONARIO DI LATINO</h1>
+      <p class="subtitle">CERCA QUI LA FORMA BASE DELLA PAROLA</p>
+      <input id="q" type="text" placeholder="SCRIVI LA PAROLA E PREMI INVIO" autocomplete="off" />
+    </div>
+
+    <div id="out" aria-live="polite"></div>
+  </div>
+
+  <script>
+    /* 1 SOLO SIGNIFICATO PER OGNI PAROLA */
+    const DIZ = [
+      /* ESEMPIO */
+      { lemma:"ROSA", tipo:"NOME", base:"ROSA - ROSAE", meaning:"ROSA" },
+
+      /* CONGIUNZIONE */
+      { lemma:"ET", tipo:"CONGIUNZIONE", base:"ET", meaning:"E" },
+
+      /* PREPOSIZIONE IN (SENZA SIGNIFICATO) */
+      {
+        lemma:"IN",
+        tipo:"PREPOSIZIONE",
+        base:"IN + ABLATIVO = COMPLEMENTO DI STATO IN LUOGO. ESEMPIO: IN ITALIA = IN ITALIA; IN VILLA = A CASA."
+      },
+
+      /* NOMI */
+      { lemma:"MAGISTRA", tipo:"NOME", base:"MAGISTRA - MAGISTRAE", meaning:"MAESTRA" },
+      { lemma:"DISCIPULA", tipo:"NOME", base:"DISCIPULA - DISCIPULAE", meaning:"ALLIEVA" },
+      { lemma:"FABULA", tipo:"NOME", base:"FABULA - FABULAE", meaning:"STORIA" },
+      { lemma:"INCOLA", tipo:"NOME", base:"INCOLA - INCOLAE", meaning:"ABITANTE" },
+      { lemma:"PUGNA", tipo:"NOME", base:"PUGNA - PUGNAE", meaning:"BATTAGLIA" },
+      { lemma:"ARA", tipo:"NOME", base:"ARA - ARAE", meaning:"ALTARE" },
+      { lemma:"ANCILLA", tipo:"NOME", base:"ANCILLA - ANCILLAE", meaning:"SERVA" },
+      { lemma:"MATRONA", tipo:"NOME", base:"MATRONA - MATRONAE", meaning:"MATRONA" },
+      { lemma:"DEA", tipo:"NOME", base:"DEA - DEAE", meaning:"DEA" },
+      { lemma:"PUELLA", tipo:"NOME", base:"PUELLA - PUELLAE", meaning:"RAGAZZA" },
+      { lemma:"POETA", tipo:"NOME", base:"POETA - POETAE", meaning:"POETA" },
+      { lemma:"ATHLETA", tipo:"NOME", base:"ATHLETA - ATHLETAE", meaning:"ATLETA" },
+      { lemma:"PROCELLA", tipo:"NOME", base:"PROCELLA - PROCELLAE", meaning:"TEMPESTA" },
+      { lemma:"UNDA", tipo:"NOME", base:"UNDA - UNDAE", meaning:"ONDA" },
+      { lemma:"CYMBA", tipo:"NOME", base:"CYMBA - CYMBAE", meaning:"BARCA" },
+      { lemma:"NAUTA", tipo:"NOME", base:"NAUTA - NAUTAE", meaning:"MARINAIO" },
+      { lemma:"EPISTULA", tipo:"NOME", base:"EPISTULA - EPISTULAE", meaning:"LETTERA" },
+      { lemma:"DOMINA", tipo:"NOME", base:"DOMINA - DOMINAE", meaning:"SIGNORA" },
+      { lemma:"AGRICOLA", tipo:"NOME", base:"AGRICOLA - AGRICOLAE", meaning:"CONTADINO" },
+      { lemma:"TERRA", tipo:"NOME", base:"TERRA - TERRAE", meaning:"TERRA" },
+      { lemma:"ITALIA", tipo:"NOME", base:"ITALIA - ITALIAE", meaning:"ITALIA" },
+      { lemma:"CLAUDIA", tipo:"NOME", base:"CLAUDIA - CLAUDIAE", meaning:"CLAUDIA" },
+      { lemma:"PATRIA", tipo:"NOME", base:"PATRIA - PATRIAE", meaning:"PATRIA" },
+      { lemma:"HISTORIA", tipo:"NOME", base:"HISTORIA - HISTORIAE", meaning:"STORIA" },
+      { lemma:"VILLA", tipo:"NOME", base:"VILLA - VILLAE", meaning:"CASA" },
+      { lemma:"PORTA", tipo:"NOME", base:"PORTA - PORTAE", meaning:"PORTA" },
+      { lemma:"VICTORIA", tipo:"NOME", base:"VICTORIA - VICTORIAE", meaning:"VITTORIA" },
+
+      /* VERBI (FORMATO RICHIESTO) */
+      { lemma:"NARRO", tipo:"VERBO", base:"NARRO-AS-AVI-ATUM-ARE", meaning:"RACCONTARE" },
+      { lemma:"PARO", tipo:"VERBO", base:"PARO-AS-AVI-ATUM-ARE", meaning:"PREPARARE" },
+      { lemma:"ORNO", tipo:"VERBO", base:"ORNO-AS-AVI-ATUM-ARE", meaning:"DECORARE" },
+      { lemma:"DELECTO", tipo:"VERBO", base:"DELECTO-AS-AVI-ATUM-ARE", meaning:"DIVERTIRE" },
+      { lemma:"REPREHENDO", tipo:"VERBO", base:"REPREHENDO-IS-DI-SUM-ERE", meaning:"RIMPROVERARE" },
+      { lemma:"AGITO", tipo:"VERBO", base:"AGITO-AS-AVI-ATUM-ARE", meaning:"AGITARE" },
+      { lemma:"CELEBRO", tipo:"VERBO", base:"CELEBRO-AS-AVI-ATUM-ARE", meaning:"CELEBRARE" },
+      { lemma:"VEXO", tipo:"VERBO", base:"VEXO-AS-AVI-ATUM-ARE", meaning:"TORMENTARE" },
+      { lemma:"SCRIBO", tipo:"VERBO", base:"SCRIBO-IS-SI-TUM-ERE", meaning:"SCRIVERE" },
+      { lemma:"COLO", tipo:"VERBO", base:"COLO-IS-UI-TUM-ERE", meaning:"COLTIVARE" },
+      { lemma:"APERIO", tipo:"VERBO", base:"APERIO-IS-UI-TUM-IRE", meaning:"APRIRE" }
+    ];
+
+    const q = document.getElementById("q");
+    const out = document.getElementById("out");
+
+    function norm(s){
+      return (s || "").toString().trim().toUpperCase();
+    }
+
+    function renderFound(e){
+      out.style.display = "block";
+
+      /* CASO SPECIALE: IN (NO "SIGNIFICATO:" E NO SIGNIFICATO) */
+      if(e.lemma === "IN"){
+        out.innerHTML = `
+          <p class="lemma">${e.lemma}</p>
+          <p class="line"><span class="typeLabel">${e.tipo}</span></p>
+          <p class="line"><span class="baseRed">${e.base}</span></p>
+        `;
+        return;
+      }
+
+      /* TUTTE LE ALTRE PAROLE */
+      out.innerHTML = `
+        <p class="lemma">${e.lemma}</p>
+        <p class="line"><span class="typeLabel">${e.tipo}</span> DA <span class="baseRed">${e.base}</span></p>
+        <p class="line"><span class="meaningLabel">SIGNIFICATO:</span></p>
+        <p class="meaning">${e.meaning}</p>
+      `;
+    }
+
+    function renderNotFound(query){
+      out.style.display = "block";
+      out.innerHTML = `
+        <p class="nfTitle">PAROLA NON TROVATA</p>
+        <p class="nfLine">SEI SICURA DI AVERLA CERCATA BENE?</p>
+        <p class="nfLine">RICORDA CHE:</p>
+
+        <p class="nfRule">I SOSTANTIVI SI CERCANO AL NOMINATIVO SINGOLARE (ES. ROSAE → CERCA ROSA)</p>
+        <p class="nfRule">I VERBI SI CERCANO ALLA 1ª PERSONA SINGOLARE DEL PRESENTE (ES. LAUDAS → CERCA LAUDO)</p>
+        <p class="nfRule">LE CONGIUNZIONI SI CERCANO COME SONO SCRITTE (ES. ET)</p>
+        <p class="nfRule">GLI AVVERBI SI CERCANO COME SONO SCRITTI</p>
+
+        <p class="nfLine">${query}</p>
+      `;
+    }
+
+    function search(){
+      const query = norm(q.value);
+      if(!query){
+        out.style.display = "none";
+        out.innerHTML = "";
+        return;
+      }
+      const found = DIZ.find(e => e.lemma === query);
+      if(found) renderFound(found);
+      else renderNotFound(query);
+    }
+
+    q.addEventListener("keydown", (e) => {
+      if(e.key === "Enter") search();
+    });
+
+    window.addEventListener("load", () => q.focus());
+  </script>
+</body>
+</html>
